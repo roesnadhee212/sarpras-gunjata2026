@@ -28,6 +28,10 @@
             --glass-bg: rgba(255, 255, 255, 0.82);
             --glass-border: rgba(255, 255, 255, 0.6);
             --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.08);
+            --custom-bg-image: none;
+            --custom-bg-opacity: 0.25;
+            --login-bg-image: none;
+            --login-bg-opacity: 0.35;
         }
 
         body {
@@ -37,6 +41,22 @@
             color: var(--primary-color);
             overflow-x: hidden;
             margin: 0;
+            position: relative;
+        }
+
+        /* Lapisan Background Gambar Transparan Kustom */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: var(--custom-bg-image);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: var(--custom-bg-opacity);
+            pointer-events: none;
+            z-index: -1;
+            transition: opacity 0.3s ease, background-image 0.3s ease;
         }
 
         /* Glassmorphism Panels */
@@ -239,6 +259,21 @@
             align-items: center;
             padding: 20px;
             z-index: 2000;
+            overflow: hidden;
+        }
+
+        #login-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: var(--login-bg-image);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: var(--login-bg-opacity);
+            pointer-events: none;
+            z-index: -1;
+            transition: opacity 0.3s ease, background-image 0.3s ease;
         }
 
         .login-box {
@@ -851,6 +886,89 @@
                         </form>
                     </div>
 
+                    <!-- Panel Kustomisasi Background Transparan -->
+                    <div class="glass-panel p-4 mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                            <h5 class="fw-bold mb-0"><i class="fas fa-image me-2 text-info"></i> Latar Belakang (Background) Transparan</h5>
+                            <span class="badge bg-info-subtle text-info-emphasis border">Aplikasi & Halaman Login</span>
+                        </div>
+                        <p class="text-muted small mb-3">Unggah gambar latar belakang sekolah untuk ruang kerja aplikasi maupun halaman login, dan atur tingkat transparansinya secara terpisah.</p>
+                        
+                        <!-- Sub-Bagian 1: Background Aplikasi Utama -->
+                        <div class="p-3 rounded-3 border bg-white bg-opacity-50 mb-3">
+                            <h6 class="fw-bold text-primary mb-2"><i class="fas fa-desktop me-1"></i> 1. Background Halaman Utama (Dashboard)</h6>
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Upload Gambar Background (JPG/PNG/WebP)</label>
+                                    <input type="file" class="form-control form-control-sm rounded-3" id="inputBgUpload" accept="image/*" onchange="handleUploadBackground(event)">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold d-flex justify-content-between">
+                                        <span>Tingkat Opasitas</span>
+                                        <span id="bgOpacityLabel" class="text-primary fw-bold">25%</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="inputBgOpacity" min="0" max="100" value="25" oninput="updateBgOpacityPreview(this.value)">
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 rounded-3" onclick="hapusBackgroundKustom()">
+                                        <i class="fas fa-trash-can me-1"></i> Hapus
+                                    </button>
+                                </div>
+                                <div class="col-12" id="bgPreviewContainer" style="display: none;">
+                                    <div class="p-2 rounded-3 border bg-white d-flex align-items-center justify-content-between gap-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img id="bgThumbnailPreview" src="" alt="Preview Background" class="rounded border" style="width: 80px; height: 48px; object-fit: cover;">
+                                            <div class="small">
+                                                <div class="fw-semibold text-dark">Pratinjau Background Utama</div>
+                                                <div class="text-muted">Gambar siap disimpan ke pengaturan sekolah.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Bagian 2: Background Halaman Login -->
+                        <div class="p-3 rounded-3 border bg-white bg-opacity-50 mb-3">
+                            <h6 class="fw-bold text-indigo mb-2" style="color: #4338CA;"><i class="fas fa-right-to-bracket me-1"></i> 2. Background Menu / Halaman Login</h6>
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Upload Gambar Background Login (JPG/PNG/WebP)</label>
+                                    <input type="file" class="form-control form-control-sm rounded-3" id="inputLoginBgUpload" accept="image/*" onchange="handleUploadLoginBackground(event)">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold d-flex justify-content-between">
+                                        <span>Tingkat Opasitas Login</span>
+                                        <span id="loginBgOpacityLabel" class="fw-bold" style="color: #4338CA;">35%</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="inputLoginBgOpacity" min="0" max="100" value="35" oninput="updateLoginBgOpacityPreview(this.value)">
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 rounded-3" onclick="hapusLoginBackgroundKustom()">
+                                        <i class="fas fa-trash-can me-1"></i> Hapus
+                                    </button>
+                                </div>
+                                <div class="col-12" id="loginBgPreviewContainer" style="display: none;">
+                                    <div class="p-2 rounded-3 border bg-white d-flex align-items-center justify-content-between gap-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img id="loginBgThumbnailPreview" src="" alt="Preview Login Background" class="rounded border" style="width: 80px; height: 48px; object-fit: cover;">
+                                            <div class="small">
+                                                <div class="fw-semibold text-dark">Pratinjau Background Halaman Login</div>
+                                                <div class="text-muted">Tampil melapisi latar gradien biru pada layar masuk.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="button" class="btn btn-info text-white px-4 py-2 fw-semibold rounded-3" onclick="simpanPengaturanBackground()">
+                                <i class="fas fa-save me-1"></i> Simpan Semua Pengaturan Background
+                            </button>
+                        </div>
+                    </div>
+
                     <div class="glass-panel p-4 mb-4">
                         <h5 class="fw-bold mb-1"><i class="fas fa-database me-2 text-primary"></i> Cadangkan & Pulihkan Data</h5>
                         <p class="text-muted small mb-3">Simpan salinan database ke perangkat Anda dalam format JSON atau pulihkan dari cadangan sebelumnya.</p>
@@ -1176,7 +1294,11 @@
                 kepsek: "Dr. Budi Santoso, M.Pd",
                 nip: "19700101 199512 1 001",
                 sarpras: "Ahmad Yani, S.Pd",
-                logoUrl: "https://placehold.co/80x80/ffffff/1e293b?text=SDIT"
+                logoUrl: "https://placehold.co/80x80/ffffff/1e293b?text=SDIT",
+                bgImage: "",
+                bgOpacity: 25,
+                loginBgImage: "",
+                loginBgOpacity: 35
             },
             users: [
                 { id: "U01", username: "admin", password: "123", role: "admin", status: "Aktif" },
@@ -1229,22 +1351,20 @@
         async function connectFirebaseInstance(configObj) {
             const appName = 'sdit-inv-' + Date.now();
             const fbApp = initFirebaseApp(configObj, appName);
-            const auth = getAuth(fbApp);
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-                await signInAnonymously(auth);
-            }
-            if (!auth.currentUser) {
-                throw new Error('Autentikasi Anonymous Firebase gagal.');
-            }
-            firebaseAuth = auth;
+            firebaseAuth = getAuth(fbApp);
             firestoreDb = getFirestore(fbApp);
+
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(firebaseAuth, __initial_auth_token);
+            } else {
+                await signInAnonymously(firebaseAuth);
+            }
+
             firebaseLastError = '';
             updateCloudStatusUI(true);
         }
 
-        // Otomatis terhubung ke Firebase saat aplikasi dibuka
+        // Otomatis terhubung ke Firebase saat aplikasi dibuka dan memulihkan sesi login
         (async function autoInitFirebase() {
             try {
                 let targetConfig = DEFAULT_FIREBASE_CONFIG;
@@ -1256,6 +1376,33 @@
                 firebaseLastError = err.message;
                 console.warn('Auto-connect Firebase:', err.message);
                 updateCloudStatusUI(false);
+            }
+
+            // Muat pengaturan background login lebih awal agar tampil di halaman login sebelum masuk
+            try {
+                const resCfg = await apiRequest('getConfig');
+                if (resCfg.status === 'success' && resCfg.data) {
+                    appConfig = resCfg.data;
+                    terapkanLoginBackgroundVisual(appConfig.loginBgImage || '', appConfig.loginBgOpacity !== undefined ? appConfig.loginBgOpacity : 35);
+                }
+            } catch (e) {
+                console.warn('Gagal memuat background login awal:', e);
+            }
+
+            // Pulihkan sesi login jika pengguna me-refresh halaman
+            try {
+                const savedSession = sessionStorage.getItem('sdit_inv_session');
+                if (savedSession) {
+                    const parsedUser = JSON.parse(savedSession);
+                    if (parsedUser && parsedUser.username) {
+                        currentUser = parsedUser;
+                        document.getElementById('login-screen').classList.add('hidden');
+                        document.getElementById('app-container').classList.remove('hidden');
+                        await initializeApp();
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memulihkan sesi:', e);
             }
         })();
 
@@ -1778,6 +1925,11 @@
 
                 if (res.status === 'success') {
                     currentUser = res.data;
+                    try {
+                        sessionStorage.setItem('sdit_inv_session', JSON.stringify(currentUser));
+                    } catch (err) {
+                        console.warn('Session storage tidak tersedia:', err);
+                    }
                     document.getElementById('login-screen').classList.add('hidden');
                     document.getElementById('app-container').classList.remove('hidden');
                     await initializeApp();
@@ -1790,6 +1942,11 @@
             document.getElementById('btnLogout').addEventListener('click', (e) => {
                 e.preventDefault();
                 currentUser = null;
+                try {
+                    sessionStorage.removeItem('sdit_inv_session');
+                } catch (err) {
+                    console.warn('Gagal menghapus sesi:', err);
+                }
                 document.getElementById('app-container').classList.add('hidden');
                 document.getElementById('login-screen').classList.remove('hidden');
             });
@@ -1829,6 +1986,10 @@
                 document.getElementById('configKepsek').value = appConfig.kepsek;
                 document.getElementById('configNip').value = appConfig.nip;
                 document.getElementById('configSarpras').value = appConfig.sarpras;
+
+                // Terapkan pengaturan background transparan jika tersimpan
+                terapkanBackgroundVisual(appConfig.bgImage || '', appConfig.bgOpacity !== undefined ? appConfig.bgOpacity : 25);
+                terapkanLoginBackgroundVisual(appConfig.loginBgImage || '', appConfig.loginBgOpacity !== undefined ? appConfig.loginBgOpacity : 35);
             }
 
             document.getElementById('currentUserRole').textContent = currentUser.role.toUpperCase();
@@ -1838,10 +1999,25 @@
             document.querySelector('li[data-page="admin"]').style.display = isAdmin ? 'block' : 'none';
             document.querySelector('li[data-page="pengaturan"]').style.display = isAdmin ? 'block' : 'none';
 
-            await loadPageData('dashboard');
+            // Pulihkan tab halaman terakhir yang dibuka sebelum refresh
+            const lastPage = sessionStorage.getItem('sdit_inv_last_page') || 'dashboard';
+            const navTarget = document.querySelector(`#sidebar ul li[data-page="${lastPage}"]`);
+            if (navTarget && (isAdmin || (lastPage !== 'admin' && lastPage !== 'pengaturan'))) {
+                document.querySelectorAll('#sidebar ul li').forEach(li => li.classList.remove('active'));
+                navTarget.classList.add('active');
+                document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+                const targetSection = document.getElementById('page-' + lastPage);
+                if (targetSection) targetSection.classList.remove('hidden');
+                await loadPageData(lastPage);
+            } else {
+                await loadPageData('dashboard');
+            }
         }
 
         async function loadPageData(page) {
+            try {
+                sessionStorage.setItem('sdit_inv_last_page', page);
+            } catch (e) {}
             if (page === 'dashboard') await loadDashboard();
             else if (page === 'barang') await loadDataBarang();
             else if (page === 'ruang') await loadDataRuang();
@@ -1857,9 +2033,43 @@
         }
         window.showModal = showModal;
 
-        // =====================================================================
-        // 3. DASHBOARD
-        // =====================================================================
+        function previewConfigLogo(url) {
+            const preview = document.getElementById('configLogoPreview');
+            if (!preview) return;
+            if (url && url.trim().length > 0) {
+                preview.src = url.trim();
+                preview.style.display = 'inline-block';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+        window.previewConfigLogo = previewConfigLogo;
+
+        async function saveConfig() {
+            const newLogo = document.getElementById('configSchoolLogo').value.trim() || appConfig.logoUrl;
+            const payload = {
+                ...appConfig,
+                sekolah: document.getElementById('configSchoolName').value.trim() || 'SDIT GUNUNG JATI',
+                kepsek: document.getElementById('configKepsek').value.trim(),
+                nip: document.getElementById('configNip').value.trim(),
+                sarpras: document.getElementById('configSarpras').value.trim(),
+                logoUrl: newLogo
+            };
+
+            const res = await apiRequest('saveConfig', payload);
+            if (res.status === 'success') {
+                appConfig = payload;
+                document.getElementById('schoolNameSidebar').textContent = payload.sekolah;
+                document.getElementById('schoolLogoSidebar').src = payload.logoUrl;
+                document.getElementById('topbarAvatar').src = payload.logoUrl;
+                previewConfigLogo(payload.logoUrl);
+                customAlert(res.message);
+            } else {
+                customAlert(res.message);
+            }
+        }
+        window.saveConfig = saveConfig;
+
         async function loadDashboard() {
             const res = await apiRequest('getDashboard');
             if (res.status === 'success') {
@@ -1868,81 +2078,80 @@
                 document.getElementById('statRusak').textContent = res.data.rusak;
 
                 const tbody = document.getElementById('activityLogTable');
-                tbody.innerHTML = res.data.logs.map(l => `
-                    <tr>
-                        <td class="text-muted small">${l.tgl}</td>
-                        <td>${l.aktivitas}</td>
-                        <td><span class="badge bg-secondary">${l.user}</span></td>
-                    </tr>
-                `).join('');
+                tbody.innerHTML = '';
+                (res.data.logs || []).forEach(log => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${log.tgl}</td>
+                            <td>${log.aktivitas}</td>
+                            <td><span class="badge bg-secondary-subtle text-dark">${log.user}</span></td>
+                        </tr>
+                    `;
+                });
             }
         }
 
-        // =====================================================================
-        // 4. MANAJEMEN BARANG
-        // =====================================================================
         async function loadDataBarang() {
             const [resBarang, resRuang] = await Promise.all([apiRequest('getBarang'), apiRequest('getRuang')]);
-
             if (resRuang.status === 'success') {
                 const selectRuang = document.getElementById('filterBarangRuang');
                 const currentVal = selectRuang.value;
                 selectRuang.innerHTML = '<option value="semua">Semua Ruang</option>' +
-                    resRuang.data.map(r => `<option value="${r.nama}" ${r.nama === currentVal ? 'selected' : ''}>${r.nama}</option>`).join('');
+                    (resRuang.data || []).map(r => `<option value="${r.nama}" ${r.nama === currentVal ? 'selected' : ''}>${r.nama}</option>`).join('');
             }
-
             if (resBarang.status === 'success') {
                 rawBarangList = resBarang.data || [];
                 const selectKat = document.getElementById('filterBarangKategori');
                 const currentKat = selectKat.value;
-                const cats = [...new Set(['Furnitur', 'Elektronik', 'Alat Lab', 'ATK', 'Pajangan', ...rawBarangList.map(b => b.kategori).filter(Boolean)])];
+                const defaultCats = ['Furnitur', 'Elektronik', 'Alat Lab', 'ATK', 'Pajangan'];
+                const uniqueCats = [...new Set([...defaultCats, ...rawBarangList.map(b => b.kategori).filter(Boolean)])];
                 selectKat.innerHTML = '<option value="semua">Semua Kategori</option>' +
-                    cats.map(c => `<option value="${c}" ${c === currentKat ? 'selected' : ''}>${c}</option>`).join('');
-
+                    uniqueCats.map(c => `<option value="${c}" ${c === currentKat ? 'selected' : ''}>${c}</option>`).join('');
                 filterDanRenderBarang();
             }
         }
 
         function filterDanRenderBarang() {
-            const kw = document.getElementById('filterCariBarang').value.toLowerCase().trim();
-            const ruang = document.getElementById('filterBarangRuang').value;
-            const kat = document.getElementById('filterBarangKategori').value;
-            const kond = document.getElementById('filterBarangKondisi').value;
-            const stat = document.getElementById('filterBarangStatus').value;
+            const keyword = (document.getElementById('filterCariBarang')?.value || '').toLowerCase().trim();
+            const ruang = document.getElementById('filterBarangRuang')?.value || 'semua';
+            const kategori = document.getElementById('filterBarangKategori')?.value || 'semua';
+            const kondisi = document.getElementById('filterBarangKondisi')?.value || 'semua';
+            const status = document.getElementById('filterBarangStatus')?.value || 'semua';
 
             currentFilteredBarangList = rawBarangList.filter(b => {
-                const matchKw = !kw || [b.id, b.nama, b.merk, b.bahan, b.keterangan].some(f => f && f.toLowerCase().includes(kw));
-                const matchRuang = ruang === 'semua' || b.ruang === ruang;
-                const matchKat = kat === 'semua' || b.kategori === kat;
-                const matchKond = kond === 'semua' || b.kondisi === kond;
-                const matchStat = stat === 'semua' || b.status === stat;
-                return matchKw && matchRuang && matchKat && matchKond && matchStat;
+                const matchKey = !keyword ||
+                    (b.id && b.id.toLowerCase().includes(keyword)) ||
+                    (b.nama && b.nama.toLowerCase().includes(keyword)) ||
+                    (b.merk && b.merk.toLowerCase().includes(keyword)) ||
+                    (b.bahan && b.bahan.toLowerCase().includes(keyword));
+                return matchKey &&
+                    (ruang === 'semua' || b.ruang === ruang) &&
+                    (kategori === 'semua' || b.kategori === kategori) &&
+                    (kondisi === 'semua' || b.kondisi === kondisi) &&
+                    (status === 'semua' || b.status === status);
             });
 
-            document.getElementById('infoTotalBarangFiltered').textContent = `Menampilkan ${currentFilteredBarangList.length} dari ${rawBarangList.length} barang inventaris`;
-
+            document.getElementById('infoTotalBarangFiltered').textContent = `Menampilkan ${currentFilteredBarangList.length} dari ${rawBarangList.length} data barang`;
             const tbody = document.getElementById('tableDataBarang');
+            tbody.innerHTML = '';
+
             if (currentFilteredBarangList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">Tidak ada data barang yang sesuai kriteria.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">Tidak ada data barang yang ditemukan.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = currentFilteredBarangList.map(b => {
+            currentFilteredBarangList.forEach(b => {
                 const statusBadge = b.status === 'Tersedia' ? 'bg-success' : 'bg-warning text-dark';
                 const kondisiBadge = b.kondisi === 'Baik' ? 'bg-info text-dark' : 'bg-danger';
                 const hargaFmt = b.harga > 0 ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(b.harga) : '-';
-
-                return `
+                tbody.innerHTML += `
                     <tr>
-                        <td class="fw-bold text-primary">${b.id}</td>
-                        <td class="fw-medium">${b.nama}</td>
+                        <td class="fw-bold">${b.id}</td>
+                        <td>${b.nama}</td>
                         <td>${b.merk || '-'}</td>
-                        <td><span class="badge bg-light text-dark border">${b.kategori || '-'}</span></td>
-                        <td>
-                            <div>${b.ruang || '-'}</div>
-                            ${b.kodeLokasi ? `<small class="text-muted">Kode: ${b.kodeLokasi}</small>` : ''}
-                        </td>
-                        <td class="text-center fw-semibold">${b.jumlah || 1}</td>
+                        <td>${b.kategori || '-'}</td>
+                        <td>${b.ruang || '-'} ${b.kodeLokasi ? `<span class="badge bg-secondary">${b.kodeLokasi}</span>` : ''}</td>
+                        <td>${b.jumlah || '1'}</td>
                         <td>${hargaFmt}</td>
                         <td><span class="badge ${kondisiBadge}">${b.kondisi}</span></td>
                         <td><span class="badge ${statusBadge}">${b.status}</span></td>
@@ -1952,7 +2161,7 @@
                         </td>
                     </tr>
                 `;
-            }).join('');
+            });
         }
         window.filterDanRenderBarang = filterDanRenderBarang;
 
@@ -1966,66 +2175,75 @@
         }
         window.resetFilterBarang = resetFilterBarang;
 
+        function cetakDataBarangFiltered() {
+            if (!currentFilteredBarangList || currentFilteredBarangList.length === 0) {
+                return customAlert('Tidak ada data barang yang sesuai untuk dicetak.');
+            }
+            const ruangTerpilih = document.getElementById('filterBarangRuang')?.value || 'semua';
+            generateLaporanPDF({ tipe: 'semua', cakupan: 'semua', ruang: ruangTerpilih, customList: currentFilteredBarangList });
+        }
+        window.cetakDataBarangFiltered = cetakDataBarangFiltered;
+
         function handleKategoriChange() {
-            const isLainnya = document.getElementById('inputKategori').value === 'Lainnya';
+            const val = document.getElementById('inputKategori').value;
             const wrapper = document.getElementById('wrapperKategoriLainnya');
-            wrapper.classList.toggle('hidden', !isLainnya);
-            if (isLainnya) document.getElementById('inputKategoriLainnya').focus();
+            wrapper.classList.toggle('hidden', val !== 'Lainnya');
+            if (val === 'Lainnya') document.getElementById('inputKategoriLainnya').focus();
         }
         window.handleKategoriChange = handleKategoriChange;
 
-        function onInputRuangChange(val) {
-            const found = (memoryDatabase.ruang || []).find(r => r.nama.toLowerCase() === val.toLowerCase().trim());
+        async function onInputRuangChange(val) {
+            const res = await apiRequest('getRuang');
+            const found = (res.data || []).find(r => r.nama.toLowerCase() === (val || '').toLowerCase().trim());
             if (found) document.getElementById('inputKodeLokasi').value = found.id;
         }
         window.onInputRuangChange = onInputRuangChange;
 
-        async function populateRuangDatalist(selectedRuang = '', selectedKode = '') {
+        async function populateDatalistRuang() {
             const res = await apiRequest('getRuang');
             const datalist = document.getElementById('datalistRuang');
-            if (res.status === 'success') {
-                datalist.innerHTML = res.data.map(r => `<option value="${r.nama}">${r.nama} (${r.id})</option>`).join('');
+            if (datalist && res.status === 'success') {
+                datalist.innerHTML = (res.data || []).map(r => `<option value="${r.nama}">${r.nama} (${r.id})</option>`).join('');
             }
-            document.getElementById('inputRuang').value = selectedRuang;
-            document.getElementById('inputKodeLokasi').value = selectedKode;
         }
 
         async function siapkanTambahBarang() {
             document.getElementById('formBarang').reset();
             document.getElementById('originalIdBarang').value = '';
+            document.getElementById('inputJumlah').value = '1';
             document.getElementById('wrapperKategoriLainnya').classList.add('hidden');
-            await populateRuangDatalist();
+            await populateDatalistRuang();
             document.getElementById('modalBarangTitle').textContent = 'Tambah Data Barang';
             window.bsModals.modalBarang.show();
         }
 
         async function siapkanEditBarang(id) {
-            const item = rawBarangList.find(b => b.id === id);
-            if (!item) return;
+            const b = rawBarangList.find(item => item.id === id);
+            if (!b) return;
+            await populateDatalistRuang();
+            document.getElementById('originalIdBarang').value = b.id;
+            document.getElementById('inputIdBarang').value = b.id;
+            document.getElementById('inputNamaBarang').value = b.nama;
+            document.getElementById('inputMerk').value = b.merk !== '-' ? b.merk : '';
+            document.getElementById('inputUkuran').value = b.ukuran !== '-' ? b.ukuran : '';
+            document.getElementById('inputBahan').value = b.bahan !== '-' ? b.bahan : '';
+            document.getElementById('inputJumlah').value = b.jumlah || '1';
+            document.getElementById('inputHarga').value = b.harga || '';
+            document.getElementById('inputTglBeli').value = b.tglBeli || '';
+            document.getElementById('inputRuang').value = b.ruang || '';
+            document.getElementById('inputKodeLokasi').value = b.kodeLokasi || '';
 
-            document.getElementById('originalIdBarang').value = item.id;
-            document.getElementById('inputIdBarang').value = item.id;
-            document.getElementById('inputNamaBarang').value = item.nama;
-            document.getElementById('inputMerk').value = item.merk !== '-' ? item.merk : '';
-            document.getElementById('inputUkuran').value = item.ukuran !== '-' ? item.ukuran : '';
-            document.getElementById('inputBahan').value = item.bahan !== '-' ? item.bahan : '';
-            document.getElementById('inputJumlah').value = item.jumlah || 1;
-            document.getElementById('inputHarga').value = item.harga || '';
-            document.getElementById('inputTglBeli').value = item.tglBeli || '';
-            await populateRuangDatalist(item.ruang || '', item.kodeLokasi || '');
-
-            const standardCats = ['Furnitur', 'Elektronik', 'Alat Lab', 'ATK', 'Pajangan'];
-            if (standardCats.includes(item.kategori)) {
-                document.getElementById('inputKategori').value = item.kategori;
+            const defaultCats = ['Furnitur', 'Elektronik', 'Alat Lab', 'ATK', 'Pajangan'];
+            if (defaultCats.includes(b.kategori)) {
+                document.getElementById('inputKategori').value = b.kategori;
                 document.getElementById('wrapperKategoriLainnya').classList.add('hidden');
             } else {
                 document.getElementById('inputKategori').value = 'Lainnya';
                 document.getElementById('wrapperKategoriLainnya').classList.remove('hidden');
-                document.getElementById('inputKategoriLainnya').value = item.kategori || '';
+                document.getElementById('inputKategoriLainnya').value = b.kategori || '';
             }
-
-            document.getElementById('inputKondisi').value = item.kondisi;
-            document.getElementById('inputKeterangan').value = item.keterangan !== '-' ? item.keterangan : '';
+            document.getElementById('inputKondisi').value = b.kondisi;
+            document.getElementById('inputKeterangan').value = b.keterangan !== '-' ? b.keterangan : '';
             document.getElementById('modalBarangTitle').textContent = 'Edit Data Barang';
             window.bsModals.modalBarang.show();
         }
@@ -2038,14 +2256,11 @@
             const ruang = document.getElementById('inputRuang').value.trim();
             let kategori = document.getElementById('inputKategori').value;
 
-            if (!newId || !nama || !ruang) {
-                return customAlert('Harap lengkapi ID Barang, Nama Barang, dan Ruang Penempatan!');
-            }
-
             if (kategori === 'Lainnya') {
                 kategori = document.getElementById('inputKategoriLainnya').value.trim();
-                if (!kategori) return customAlert('Silakan masukkan nama kategori baru!');
+                if (!kategori) return customAlert('Harap masukkan nama kategori baru!');
             }
+            if (!newId || !nama || !ruang) return customAlert('Kode Barang, Nama Barang, dan Ruang wajib diisi!');
 
             const payload = {
                 originalId,
@@ -2054,7 +2269,7 @@
                 merk: document.getElementById('inputMerk').value.trim(),
                 ukuran: document.getElementById('inputUkuran').value.trim(),
                 bahan: document.getElementById('inputBahan').value.trim(),
-                jumlah: document.getElementById('inputJumlah').value,
+                jumlah: document.getElementById('inputJumlah').value || '1',
                 harga: document.getElementById('inputHarga').value,
                 tglBeli: document.getElementById('inputTglBeli').value,
                 ruang,
@@ -2077,7 +2292,7 @@
         window.simpanBarang = simpanBarang;
 
         function hapusBarang(id) {
-            customConfirm(`Hapus barang dengan kode ${id}?`, async () => {
+            customConfirm(`Hapus barang dengan kode "${id}"?`, async () => {
                 const res = await apiRequest('deleteBarang', { id });
                 if (res.status === 'success') {
                     customAlert(res.message);
@@ -2090,37 +2305,27 @@
         }
         window.hapusBarang = hapusBarang;
 
-        function cetakDataBarangFiltered() {
-            if (currentFilteredBarangList.length === 0) {
-                return customAlert('Tidak ada data barang untuk dicetak.');
-            }
-            const ruang = document.getElementById('filterBarangRuang').value;
-            generateLaporanPDF({ tipe: 'semua', cakupan: 'semua', ruang, customList: currentFilteredBarangList });
-        }
-        window.cetakDataBarangFiltered = cetakDataBarangFiltered;
-
-        // =====================================================================
-        // 5. MANAJEMEN RUANG
-        // =====================================================================
         async function loadDataRuang() {
             const res = await apiRequest('getRuang');
             const tbody = document.getElementById('tableDataRuang');
-            if (res.status === 'success') {
-                if (res.data.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-muted">Belum ada data ruang.</td></tr>`;
-                    return;
-                }
-                tbody.innerHTML = res.data.map(r => `
+            tbody.innerHTML = '';
+            const list = res.data || [];
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-muted">Belum ada data ruang.</td></tr>`;
+                return;
+            }
+            list.forEach(r => {
+                tbody.innerHTML += `
                     <tr>
-                        <td class="fw-bold text-primary">${r.id}</td>
+                        <td class="fw-bold">${r.id}</td>
                         <td>${r.nama}</td>
                         <td>
-                            <button class="btn btn-sm btn-outline-warning me-1" onclick="siapkanEditRuang('${r.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-sm btn-outline-warning me-1" onclick="siapkanEditRuang('${r.id}', '${r.nama.replace(/'/g, "\\'")}')" title="Edit"><i class="fas fa-edit"></i></button>
                             <button class="btn btn-sm btn-outline-danger" onclick="hapusRuang('${r.id}')" title="Hapus"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
-                `).join('');
-            }
+                `;
+            });
         }
 
         function siapkanTambahRuang() {
@@ -2130,14 +2335,10 @@
             window.bsModals.modalRuang.show();
         }
 
-        async function siapkanEditRuang(id) {
-            const res = await apiRequest('getRuang');
-            const ruang = res.data.find(r => r.id === id);
-            if (!ruang) return;
-
-            document.getElementById('originalIdRuang').value = ruang.id;
-            document.getElementById('inputIdRuang').value = ruang.id;
-            document.getElementById('inputNamaRuang').value = ruang.nama;
+        function siapkanEditRuang(id, nama) {
+            document.getElementById('originalIdRuang').value = id;
+            document.getElementById('inputIdRuang').value = id;
+            document.getElementById('inputNamaRuang').value = nama;
             document.getElementById('modalRuangTitle').textContent = 'Edit Data Ruang';
             window.bsModals.modalRuang.show();
         }
@@ -2147,7 +2348,6 @@
             const originalId = document.getElementById('originalIdRuang').value;
             const newId = document.getElementById('inputIdRuang').value.trim();
             const nama = document.getElementById('inputNamaRuang').value.trim();
-
             if (!newId || !nama) return customAlert('Kode Lokasi dan Nama Ruang wajib diisi!');
 
             const res = await apiRequest(originalId ? 'editRuang' : 'addRuang', { originalId, newId, nama });
@@ -2162,81 +2362,69 @@
         window.simpanRuang = simpanRuang;
 
         function hapusRuang(id) {
-            customConfirm(`Hapus ruang dengan kode ${id}?`, async () => {
+            customConfirm(`Hapus ruang dengan kode lokasi "${id}"?`, async () => {
                 const res = await apiRequest('deleteRuang', { id });
                 if (res.status === 'success') {
                     customAlert(res.message);
                     await loadDataRuang();
+                } else {
+                    customAlert(res.message);
                 }
             });
         }
         window.hapusRuang = hapusRuang;
 
-        // =====================================================================
-        // 6. PEMINJAMAN & PENGEMBALIAN
-        // =====================================================================
         async function loadDataPeminjaman() {
             const res = await apiRequest('getPeminjaman');
             if (res.status === 'success') {
                 listTransaksiPeminjaman = res.data || [];
-                const aktif = listTransaksiPeminjaman.filter(t => t.status === 'Dipinjam');
-                const riwayat = listTransaksiPeminjaman.filter(t => t.status === 'Dikembalikan');
-
-                document.getElementById('statPinjamAktif').textContent = aktif.length;
-                document.getElementById('statKembaliTotal').textContent = riwayat.length;
-                document.getElementById('statPinjamTotal').textContent = listTransaksiPeminjaman.length;
-
-                const tbodyAktif = document.getElementById('tablePeminjamanAktif');
-                tbodyAktif.innerHTML = aktif.length === 0
-                    ? `<tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada barang yang sedang dipinjam saat ini.</td></tr>`
-                    : aktif.map(item => `
-                        <tr>
-                            <td class="fw-bold text-primary">${item.id}</td>
-                            <td>
-                                <div class="fw-semibold">${item.barangNama}</div>
-                                <small class="text-muted">${item.barangId} • ${item.barangRuang}</small>
-                            </td>
-                            <td>
-                                <div class="fw-medium">${item.peminjam}</div>
-                                <small class="text-muted">${item.catatan}</small>
-                            </td>
-                            <td>${item.tglPinjam}</td>
-                            <td><span class="badge bg-info text-dark">${item.kondisiAwal}</span></td>
-                            <td><span class="badge bg-warning text-dark">Dipinjam</span></td>
-                            <td class="text-nowrap">
-                                <button class="btn btn-sm btn-success me-1" onclick="bukaModalKembalikanBarang('${item.id}')" title="Kembalikan">
-                                    <i class="fas fa-undo-alt me-1"></i> Kembali
-                                </button>
-                                <button class="btn btn-sm btn-outline-secondary" onclick="cetakBuktiPeminjamanPDF('${item.id}')" title="Cetak Bukti">
-                                    <i class="fas fa-print"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `).join('');
-
-                const tbodyRiwayat = document.getElementById('tableRiwayatPengembalian');
-                tbodyRiwayat.innerHTML = riwayat.length === 0
-                    ? `<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada riwayat pengembalian barang.</td></tr>`
-                    : riwayat.map(item => `
-                        <tr>
-                            <td class="fw-bold">${item.id}</td>
-                            <td>
-                                <div class="fw-semibold">${item.barangNama}</div>
-                                <small class="text-muted">${item.barangId}</small>
-                            </td>
-                            <td>${item.peminjam}</td>
-                            <td>${item.tglPinjam}</td>
-                            <td>${item.tglKembali || '-'}</td>
-                            <td><span class="badge ${item.kondisiKembali === 'Baik' ? 'bg-success' : 'bg-danger'}">${item.kondisiKembali}</span></td>
-                            <td><span class="badge bg-success">Selesai</span></td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-secondary" onclick="cetakBuktiPeminjamanPDF('${item.id}')" title="Cetak Bukti">
-                                    <i class="fas fa-print"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `).join('');
+                renderTabelPeminjaman();
             }
+        }
+
+        function renderTabelPeminjaman() {
+            const aktif = listTransaksiPeminjaman.filter(t => t.status === 'Dipinjam');
+            const riwayat = listTransaksiPeminjaman.filter(t => t.status === 'Dikembalikan');
+
+            document.getElementById('statPinjamAktif').textContent = aktif.length;
+            document.getElementById('statKembaliTotal').textContent = riwayat.length;
+            document.getElementById('statPinjamTotal').textContent = listTransaksiPeminjaman.length;
+
+            const tbodyAktif = document.getElementById('tablePeminjamanAktif');
+            tbodyAktif.innerHTML = aktif.length === 0
+                ? `<tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada barang yang sedang dipinjam saat ini.</td></tr>`
+                : aktif.map(t => `
+                    <tr>
+                        <td class="fw-bold">${t.id}</td>
+                        <td><strong>${t.barangNama}</strong><div class="small text-muted">${t.barangId} • ${t.barangRuang}</div></td>
+                        <td><strong>${t.peminjam}</strong><div class="small text-muted">${t.catatan}</div></td>
+                        <td>${t.tglPinjam}</td>
+                        <td><span class="badge bg-info text-dark">${t.kondisiAwal}</span></td>
+                        <td><span class="badge bg-warning text-dark">Dipinjam</span></td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-success me-1" onclick="bukaModalKembalikanBarang('${t.id}')"><i class="fas fa-undo-alt me-1"></i> Kembalikan</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="cetakBuktiPeminjamanPDF('${t.id}')" title="Cetak Bukti"><i class="fas fa-print"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            const tbodyRiwayat = document.getElementById('tableRiwayatPengembalian');
+            tbodyRiwayat.innerHTML = riwayat.length === 0
+                ? `<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada riwayat pengembalian barang.</td></tr>`
+                : riwayat.map(t => `
+                    <tr>
+                        <td class="fw-bold">${t.id}</td>
+                        <td><strong>${t.barangNama}</strong><div class="small text-muted">${t.barangId}</div></td>
+                        <td>${t.peminjam}</td>
+                        <td>${t.tglPinjam}</td>
+                        <td>${t.tglKembali || '-'}</td>
+                        <td><span class="badge ${t.kondisiKembali === 'Baik' ? 'bg-success' : 'bg-danger'}">${t.kondisiKembali || '-'}</span></td>
+                        <td><span class="badge bg-success">Selesai</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="cetakBuktiPeminjamanPDF('${t.id}')" title="Cetak Bukti"><i class="fas fa-print"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
         }
 
         async function bukaModalPinjamBarang() {
@@ -2244,12 +2432,9 @@
             const res = await apiRequest('getBarang');
             const select = document.getElementById('inputPinjamBarangId');
             const tersedia = (res.data || []).filter(b => b.status === 'Tersedia');
-
             select.innerHTML = tersedia.length === 0
                 ? '<option value="">-- Tidak ada barang tersedia --</option>'
-                : '<option value="">-- Pilih Barang --</option>' +
-                  tersedia.map(b => `<option value="${b.id}">${b.id} - ${b.nama} (${b.ruang})</option>`).join('');
-
+                : '<option value="">-- Pilih Barang --</option>' + tersedia.map(b => `<option value="${b.id}">${b.id} - ${b.nama} (${b.ruang})</option>`).join('');
             document.getElementById('inputPinjamTgl').value = new Date().toISOString().split('T')[0];
             window.bsModals.modalPinjamBarang.show();
         }
@@ -2262,9 +2447,7 @@
             const tglEstimasi = document.getElementById('inputPinjamEstimasi').value;
             const catatan = document.getElementById('inputPinjamCatatan').value.trim();
 
-            if (!barangId || !peminjam || !tglPinjam) {
-                return customAlert('Harap pilih barang, isi nama peminjam, dan tentukan tanggal pinjam!');
-            }
+            if (!barangId || !peminjam || !tglPinjam) return customAlert('Barang, Nama Peminjam, dan Tanggal Pinjam wajib diisi!');
 
             const res = await apiRequest('pinjamBarang', { barangId, peminjam, tglPinjam, tglEstimasi, catatan });
             if (res.status === 'success') {
@@ -2281,7 +2464,6 @@
         function bukaModalKembalikanBarang(trxId) {
             const trx = listTransaksiPeminjaman.find(t => t.id === trxId);
             if (!trx) return;
-
             document.getElementById('kembaliTrxId').value = trx.id;
             document.getElementById('kembaliBarangId').value = trx.barangId;
             document.getElementById('kembaliNamaBarang').textContent = trx.barangNama;
@@ -2291,7 +2473,6 @@
             document.getElementById('kembaliTgl').value = new Date().toISOString().split('T')[0];
             document.getElementById('kembaliKondisi').value = trx.kondisiAwal || 'Baik';
             document.getElementById('kembaliCatatan').value = '';
-
             window.bsModals.modalKembalikanBarang.show();
         }
         window.bukaModalKembalikanBarang = bukaModalKembalikanBarang;
@@ -2316,53 +2497,218 @@
         }
         window.prosesSimpanPengembalian = prosesSimpanPengembalian;
 
-        // =====================================================================
-        // 7. ADMIN, PENGATURAN FIREBASE, BACKUP & RESTORE
-        // =====================================================================
         async function loadAdminData() {
             const res = await apiRequest('getUsers');
+            const tbody = document.getElementById('tableDataUser');
             if (res.status === 'success') {
-                document.getElementById('tableDataUser').innerHTML = res.data.map(u => `
+                tbody.innerHTML = (res.data || []).map(u => `
                     <tr>
-                        <td class="fw-semibold">${u.username}</td>
+                        <td class="fw-bold">${u.username}</td>
                         <td><span class="badge bg-primary">${u.role.toUpperCase()}</span></td>
                         <td><span class="badge bg-success">${u.status}</span></td>
-                        <td class="text-muted small">Akun Bawaan Sistem</td>
+                        <td class="text-muted small">Akun Sistem Terdaftar</td>
                     </tr>
                 `).join('');
             }
         }
 
-        function previewConfigLogo(url) {
-            const img = document.getElementById('configLogoPreview');
-            if (url && url.trim()) {
-                img.src = url.trim();
-                img.style.display = 'inline-block';
-            } else {
-                img.style.display = 'none';
-            }
-        }
-        window.previewConfigLogo = previewConfigLogo;
+        // =====================================================================
+        // PENGATURAN UPLOAD & TRANSPARANSI BACKGROUND (UTAMA & LOGIN)
+        // =====================================================================
+        let tempBgDataUrl = '';
+        let tempLoginBgDataUrl = '';
 
-        async function saveConfig() {
+        function kompresGambarKeDataUrl(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1280;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/webp', 0.78));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function terapkanBackgroundVisual(bgUrl, opacityPercent) {
+            const root = document.documentElement;
+            const safeOpacity = Math.max(0, Math.min(100, Number(opacityPercent) || 0));
+            if (bgUrl && bgUrl.trim().length > 0) {
+                root.style.setProperty('--custom-bg-image', `url("${bgUrl}")`);
+                root.style.setProperty('--custom-bg-opacity', (safeOpacity / 100).toFixed(2));
+                tempBgDataUrl = bgUrl;
+
+                const previewContainer = document.getElementById('bgPreviewContainer');
+                const thumb = document.getElementById('bgThumbnailPreview');
+                if (previewContainer && thumb) {
+                    thumb.src = bgUrl;
+                    previewContainer.style.display = 'block';
+                }
+            } else {
+                root.style.setProperty('--custom-bg-image', 'none');
+                root.style.setProperty('--custom-bg-opacity', '0');
+                tempBgDataUrl = '';
+                const previewContainer = document.getElementById('bgPreviewContainer');
+                if (previewContainer) previewContainer.style.display = 'none';
+            }
+
+            const slider = document.getElementById('inputBgOpacity');
+            const label = document.getElementById('bgOpacityLabel');
+            if (slider) slider.value = safeOpacity;
+            if (label) label.textContent = `${safeOpacity}%`;
+        }
+
+        function terapkanLoginBackgroundVisual(bgUrl, opacityPercent) {
+            const root = document.documentElement;
+            const safeOpacity = Math.max(0, Math.min(100, Number(opacityPercent) || 0));
+            if (bgUrl && bgUrl.trim().length > 0) {
+                root.style.setProperty('--login-bg-image', `url("${bgUrl}")`);
+                root.style.setProperty('--login-bg-opacity', (safeOpacity / 100).toFixed(2));
+                tempLoginBgDataUrl = bgUrl;
+
+                const previewContainer = document.getElementById('loginBgPreviewContainer');
+                const thumb = document.getElementById('loginBgThumbnailPreview');
+                if (previewContainer && thumb) {
+                    thumb.src = bgUrl;
+                    previewContainer.style.display = 'block';
+                }
+            } else {
+                root.style.setProperty('--login-bg-image', 'none');
+                root.style.setProperty('--login-bg-opacity', '0');
+                tempLoginBgDataUrl = '';
+                const previewContainer = document.getElementById('loginBgPreviewContainer');
+                if (previewContainer) previewContainer.style.display = 'none';
+            }
+
+            const slider = document.getElementById('inputLoginBgOpacity');
+            const label = document.getElementById('loginBgOpacityLabel');
+            if (slider) slider.value = safeOpacity;
+            if (label) label.textContent = `${safeOpacity}%`;
+        }
+
+        function handleUploadBackground(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                event.target.value = '';
+                return customAlert('Harap pilih file gambar (JPG, PNG, atau WebP)!');
+            }
+
+            kompresGambarKeDataUrl(file, (compressedDataUrl) => {
+                const currentOpacity = document.getElementById('inputBgOpacity')?.value || 25;
+                terapkanBackgroundVisual(compressedDataUrl, currentOpacity);
+            });
+        }
+        window.handleUploadBackground = handleUploadBackground;
+
+        function handleUploadLoginBackground(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                event.target.value = '';
+                return customAlert('Harap pilih file gambar (JPG, PNG, atau WebP)!');
+            }
+
+            kompresGambarKeDataUrl(file, (compressedDataUrl) => {
+                const currentOpacity = document.getElementById('inputLoginBgOpacity')?.value || 35;
+                terapkanLoginBackgroundVisual(compressedDataUrl, currentOpacity);
+            });
+        }
+        window.handleUploadLoginBackground = handleUploadLoginBackground;
+
+        function updateBgOpacityPreview(val) {
+            const label = document.getElementById('bgOpacityLabel');
+            if (label) label.textContent = `${val}%`;
+            document.documentElement.style.setProperty('--custom-bg-opacity', (Number(val) / 100).toFixed(2));
+        }
+        window.updateBgOpacityPreview = updateBgOpacityPreview;
+
+        function updateLoginBgOpacityPreview(val) {
+            const label = document.getElementById('loginBgOpacityLabel');
+            if (label) label.textContent = `${val}%`;
+            document.documentElement.style.setProperty('--login-bg-opacity', (Number(val) / 100).toFixed(2));
+        }
+        window.updateLoginBgOpacityPreview = updateLoginBgOpacityPreview;
+
+        async function simpanPengaturanBackground() {
+            const opacityVal = Number(document.getElementById('inputBgOpacity')?.value || 25);
+            const loginOpacityVal = Number(document.getElementById('inputLoginBgOpacity')?.value || 35);
             const payload = {
-                sekolah: document.getElementById('configSchoolName').value.trim() || 'SDIT GUNUNG JATI',
-                logoUrl: document.getElementById('configSchoolLogo').value.trim() || appConfig.logoUrl,
-                kepsek: document.getElementById('configKepsek').value.trim(),
-                nip: document.getElementById('configNip').value.trim(),
-                sarpras: document.getElementById('configSarpras').value.trim()
+                ...appConfig,
+                bgImage: tempBgDataUrl,
+                bgOpacity: opacityVal,
+                loginBgImage: tempLoginBgDataUrl,
+                loginBgOpacity: loginOpacityVal
             };
 
             const res = await apiRequest('saveConfig', payload);
             if (res.status === 'success') {
                 appConfig = payload;
-                document.getElementById('schoolNameSidebar').textContent = payload.sekolah;
-                document.getElementById('schoolLogoSidebar').src = payload.logoUrl;
-                document.getElementById('topbarAvatar').src = payload.logoUrl;
+                customAlert('Pengaturan latar belakang aplikasi dan halaman login berhasil disimpan!');
+            } else {
                 customAlert(res.message);
             }
         }
-        window.saveConfig = saveConfig;
+        window.simpanPengaturanBackground = simpanPengaturanBackground;
+
+        function hapusBackgroundKustom() {
+            customConfirm('Hapus gambar latar belakang halaman utama dan kembalikan ke tampilan standar?', async () => {
+                const inputUpload = document.getElementById('inputBgUpload');
+                if (inputUpload) inputUpload.value = '';
+                terapkanBackgroundVisual('', 25);
+
+                const payload = {
+                    ...appConfig,
+                    bgImage: '',
+                    bgOpacity: 25
+                };
+                const res = await apiRequest('saveConfig', payload);
+                if (res.status === 'success') {
+                    appConfig = payload;
+                    customAlert('Latar belakang utama berhasil dihapus.');
+                }
+            });
+        }
+        window.hapusBackgroundKustom = hapusBackgroundKustom;
+
+        function hapusLoginBackgroundKustom() {
+            customConfirm('Hapus gambar latar belakang halaman login dan kembalikan ke tampilan standar?', async () => {
+                const inputUpload = document.getElementById('inputLoginBgUpload');
+                if (inputUpload) inputUpload.value = '';
+                terapkanLoginBackgroundVisual('', 35);
+
+                const payload = {
+                    ...appConfig,
+                    loginBgImage: '',
+                    loginBgOpacity: 35
+                };
+                const res = await apiRequest('saveConfig', payload);
+                if (res.status === 'success') {
+                    appConfig = payload;
+                    customAlert('Latar belakang halaman login berhasil dihapus.');
+                }
+            });
+        }
+        window.hapusLoginBackgroundKustom = hapusLoginBackgroundKustom;
 
         async function simpanDanHubungkanFirebase() {
             const rawText = document.getElementById('inputFirebaseConfig').value.trim();
